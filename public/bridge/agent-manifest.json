@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "civicpulse"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

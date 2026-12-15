@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "civicpulse",
+      "front_man": "desk_assistant",
+      "aliases": [
+        "civicpulse",
+        "desk_assistant"
+      ],
+      "url": "civicpulse"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

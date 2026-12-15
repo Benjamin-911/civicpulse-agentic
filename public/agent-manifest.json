@@ -1,0 +1,82 @@
+{
+  "brand": "CivicPulse Desk Assistant",
+  "networks": [
+    {
+      "name": "civicpulse",
+      "front_man": "desk_assistant",
+      "hocon": "./civicpulse.network.json",
+      "description": "File a civic report for Freetown, look up a case, and see what the desk is carrying.",
+      "tags": [
+        "agentified-website",
+        "civic",
+        "social-good"
+      ],
+      "sample_queries": [
+        "How many cases are open right now, and what is the median time from report to dispatch?",
+        "Show me the open water cases.",
+        "File this: the tap at the end of Bathurst Street has been dry for three days. Central.",
+        "Which agency owns a blocked drain, and what is its response target?",
+        "Can you text me when my case is fixed?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "civicpulse",
+    "front_man": "desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0d5a4a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "civicpulse",
+        "front_man": "desk_assistant",
+        "aliases": [
+          "civicpulse",
+          "desk_assistant"
+        ],
+        "url": "civicpulse"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_snapshot",
+      "find_open_cases",
+      "get_case",
+      "list_agencies",
+      "file_report"
+    ]
+  }
+}

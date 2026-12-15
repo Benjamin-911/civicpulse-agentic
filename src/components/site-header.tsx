@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const NAV = [
   { href: "/", label: "Report" },
+  { href: "/ask", label: "Ask the desk", fullReload: true },
   { href: "/console", label: "Agency console" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/architecture", label: "Architecture" },
@@ -51,16 +52,32 @@ export function SiteHeader({ current }: { current?: string }) {
         >
           {NAV.map((item) => {
             const active = current === item.href;
+            const className = `whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors sm:px-3 ${
+              active
+                ? "bg-primary-soft text-primary"
+                : "text-ink-soft hover:bg-surface-2 hover:text-primary"
+            }`;
+            // The agent page loads its runtime as a page script, so it is always a
+            // full navigation: a client-side transition would leave the runtime bound
+            // to the previous DOM.
+            if ("fullReload" in item && item.fullReload) {
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={className}
+                >
+                  {item.label}
+                </a>
+              );
+            }
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors sm:px-3 ${
-                  active
-                    ? "bg-primary-soft text-primary"
-                    : "text-ink-soft hover:bg-surface-2 hover:text-primary"
-                }`}
+                className={className}
               >
                 {item.label}
               </Link>

@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The browser agent runtime is copied unchanged from the Open Agentic Web
+    // starter (Apache 2.0). It is third-party code served as-is, not ours to
+    // restyle; see public/runtime/README.md for the documented edits.
+    "public/runtime/**",
   ]),
 ]);
 

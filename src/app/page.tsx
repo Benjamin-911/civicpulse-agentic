@@ -74,7 +74,7 @@ export default async function HomePage() {
           <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:pb-20 lg:pt-16 lg:px-8">
             <div>
               <p className="eyebrow">
-                Zyrelyx Global AI Hackathon 2026 · Freetown
+                Open Agentic Web Challenge 2027 · Freetown
               </p>
               <h1 className="mt-3 max-w-2xl text-[2.35rem] leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem]">
                 One report. Five agents. A case that does not disappear.
@@ -94,6 +94,17 @@ export default async function HomePage() {
                   See the agency console
                 </Link>
               </div>
+
+              <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted">
+                The desk is also a public agent network: another agentic site can
+                call it.{" "}
+                <Link
+                  href="/ask"
+                  className="underline decoration-line-strong underline-offset-2 hover:text-primary"
+                >
+                  Ask the desk
+                </Link>
+              </p>
 
               <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[12px] font-medium text-ink-soft">
                 {[

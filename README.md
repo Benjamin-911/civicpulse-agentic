@@ -9,8 +9,11 @@ cases, verify that it is a real report, route it to the desk that owns the
 problem, and set a response target — while the resident watches each hand-off
 appear live.
 
-Built for the [Zyrelyx Global AI Hackathon 2026](https://zyrelyx-global-ai-hackathon.devpost.com/)
-by Bernard Gamanga, solo, in Freetown.
+Originally built for the [Zyrelyx Global AI Hackathon 2026](https://zyrelyx-global-ai-hackathon.devpost.com/),
+and entered in the **Open Agentic Web Challenge 2027** (Cognizant, MIT NANDA,
+Mozilla) as an agentic website: the desk publishes a manifest and a network
+definition, and visitors can run that network in their own browser.
+Built by Bernard Gamanga, solo, in Freetown.
 
 - **Live app:** https://civicpulse-ten-lilac.vercel.app
 - **Repo:** `https://github.com/Benjamin-911/civicpulse`
@@ -47,6 +50,48 @@ deterministic path. If the model is unavailable, slow or returns bad JSON, the
 step is recorded as a fallback and the case still reaches an agency. A rejected
 report records routing and follow-up as **skipped**, so the trace explains the
 stop instead of pretending the work happened.
+
+## Agentic layer
+
+The desk is also a site an agent can call. `/ask` runs a public agent network in
+the visitor's browser, on the visitor's own model key, and its tools call this
+site's API.
+
+| Public file | What it is |
+| --- | --- |
+| `/agent-manifest.json` | Brand, network entry, router, actions module, peer policy |
+| `/civicpulse.network.json` | The compiled network: two agents and their tools |
+| `/links.json` | Which networks this origin exports |
+| `/agent-mcp.json` | MCP facade declaration (none: no public host for it) |
+| `/.well-known/nsdeploy.json` | Discovery for other agentic sites |
+| `/bridge/action-bridge.html` | Hidden frame a partner site uses to call this desk |
+
+- **Two agents, not five.** `desk_assistant` is the front agent; `agency_guide`
+  answers questions about the agency directory. The five-agent pipeline stays
+  server-side, where it writes the auditable trace. Duplicating it in the
+  browser would be theatre, and the trace would no longer be the record.
+- **Five actions.** `get_desk_snapshot`, `find_open_cases`, `get_case`,
+  `list_agencies`, `file_report`. They call the same routes as the site, so the
+  runtime never holds a database handle or a service key.
+- **One irreversible action.** `file_report` is marked `irreversible`, so the
+  page shows its own confirmation dialog — area, category, the report text and
+  what happens next — before anything is sent. Declining sends nothing.
+- **The key is the visitor's.** Messages go to the provider the visitor chooses
+  and the key stays in their browser. A visitor without a key can still use the
+  report form, which runs the server-side path.
+
+Edit `public/civicpulse.hocon`, then rebuild and re-check:
+
+```bash
+node ../agentic-web/skills/agentify-website/scripts/build_network.mjs \
+  public/civicpulse.hocon --manifest public/agent-manifest.json
+node ../agentic-web/skills/agentify-website/scripts/check_partner.mjs \
+  http://127.0.0.1:3110/civicpulse
+```
+
+The build enforces a 5,000-character instruction budget per agent, because the
+runtime adds context on top; `check_partner.mjs` loads every public file from a
+cold start and confirms another origin can call the network.
 
 ## Try it
 
@@ -108,6 +153,7 @@ npx tsx scripts/seed.ts --reset   # replace the demo data
 | `POST /api/reports/:publicId/notes` | Console only: append a desk note |
 | `POST /api/console/session` | Exchange the access code for an HTTP-only cookie (`DELETE` signs out) |
 | `GET /api/analytics` | Counts, median route time, category and status buckets |
+| `GET /api/agencies` | Public agency directory, without the placeholder contacts |
 | `GET /api/health` | Storage mode, model label, report count, key presence |
 
 Every browser-facing response is mapped through `src/lib/public.ts`, which

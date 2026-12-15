@@ -19,6 +19,7 @@ const SYSTEM = [
   "Write one short, plain-language message to the resident.",
   "Thank them, name the agency, state the response target, mention any linked duplicate, and include the public ID.",
   "Do not promise a fix. Do not invent a timeline beyond the response target. Do not include a phone number.",
+  "Never say the agency has received, seen, accepted or started the report: in this prototype the case is recorded and routed to the agency's desk, not delivered.",
 ].join(" ");
 
 function deterministic(

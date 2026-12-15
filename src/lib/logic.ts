@@ -415,7 +415,7 @@ export function buildCitizenMessage(input: CitizenMessageInput): string {
     ? ` It is linked to the earlier report ${input.duplicateOf}, so you do not need to send it again.`
     : "";
 
-  return `Thanks — ${input.publicId} is with ${input.agencyName}. The response target is ${formatDue(input.dueAt)}.${linked}`;
+  return `Thanks - ${input.publicId} is recorded and routed to ${input.agencyName}. The response target is ${formatDue(input.dueAt)}.${linked}`;
 }
 
 export interface AnalyticsBucket {
