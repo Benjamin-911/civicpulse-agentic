@@ -562,3 +562,12 @@ class DeskActions {
 
 // The runtime calls the module's registerActions export.
 export const registerActions = DeskActions.registerActions;
+
+// The action bridge reuses the same code when another agent site calls this desk, so a
+// partner's read or write runs exactly the checks the page runs. The static methods use
+// no instance state, so their references are safe to pass around.
+export const readDeskSnapshot = DeskActions.snapshot;
+export const findOpenCases = DeskActions.findCases;
+export const readCase = DeskActions.getCase;
+export const readAgencies = DeskActions.listAgencies;
+export const submitReport = DeskActions.fileReport;
