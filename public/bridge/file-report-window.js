@@ -237,8 +237,8 @@ export class FileReportWindow {
       ),
       FileReportWindow.element(
         "p",
-        "This window stays open in case you want to copy the ID. The chat on " +
-          `${state.caller} has the same details.`,
+        `The chat on ${state.caller} has the case ID and the case page link. ` +
+          "The desk records and routes the case; this prototype sends no email or call to the agency.",
       ),
     );
     if (result.url) {
