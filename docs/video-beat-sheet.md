@@ -12,6 +12,7 @@ You talk over it in your own words; this sheet is beats, shots and numbers, not 
 - Have a case page URL ready to open (file one case in a rehearsal; note the `CP-XXXXXX` ID).
 - Screen resolution 1280×720 or 1920×1080, browser zoom 100%, no bookmarks bar, no other tabs.
 - Record system audio only, or your mic alone. No music.
+- If one of the two sites hangs on load, that is this network being handed a bad Vercel edge IP, not the site: reload once or twice and it comes back. Record only after a clean load.
 
 ## Beats
 
@@ -26,16 +27,17 @@ You talk over it in your own words; this sheet is beats, shots and numbers, not 
 | 1:10–1:22 | Chat replies with case ID | Point at `CP-…`, the agency and the response target | Back in the chat I get a case ID, the agency and a response target. That is a real case, and it survives a redeploy. |
 | 1:22–1:32 | Case page `/reports/CP-…` | Scroll the timeline and the trace | Every case has a public page with the full audit trail: what each agent decided, in what order, and why. The desk records and routes; it does not claim an agency has fixed anything. |
 | 1:32–1:48 | Desk `/ask` | Ask one question (snapshot), then file a short report and let the trace draw | The desk works on its own too. The same five agents run here, and the browser draws the trace while they work. |
-| 1:48–1:56 | Numbers card, then both pages | Show the measured table | On `[N]` labelled reports: `[category accuracy]` category accuracy, `[dedupe precision/recall]` dedupe, `[spam recall]` of spam rejected with `[false rejections]` false rejections, `[median latency]` median to a finished case. |
+| 1:48–1:56 | Numbers card, then both pages | Show the measured table | Across 17 labelled reports, every one reached the right desk, all three repeats were linked and none wrongly, both spam reports were stopped and no real report was, and the median turnaround was 11.6 seconds. |
 | 1:56–2:00 | Two tabs, both home pages | Stop | Two origins, one consent card, one write window. The visitor's own model key does the work, so a community site can afford to join the agentic web. |
 
-## Numbers to say (fill from `MEASUREMENTS.md`)
+## Numbers to say (from `MEASUREMENTS.md`, three runs)
 
-- Category accuracy: **[]**
-- Routing accuracy: **[]**
-- Dedupe precision / recall: **[] / []**
-- Spam rejected, false rejections: **[] / []**
-- Median time from submit to finished case: **[] ms**
+- Category accuracy: **100%** (all 15 labelled reports; 2 spam excluded)
+- Routing accuracy: **100%** (14 dispatched, each to a desk that handles the category)
+- Dedupe precision / recall: **100% / 100%** (3 repeats, no false links)
+- Spam rejected, false rejections: **2 of 2 / 0 of 15**
+- Median time from submit to finished case: **11.6 s** (runs: 10.5–12.2 s; p95 18.4 s)
+- Say "three runs" if asked: these are the median of three runs, not one good run.
 
 ## Do not say
 

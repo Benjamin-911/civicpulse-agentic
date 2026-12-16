@@ -4,17 +4,42 @@
 // locally. This is the "fetch-and-run-locally" cross-origin composition model:
 // there is no agent server — the caller's browser runs the peer's published files.
 
+// Changed by agentic-web: a published file is fetched with up to three
+// attempts. These are plain reads of static files, so repeating one cannot
+// duplicate anything, and one dropped connection on a slow mobile link should
+// not end a resident's report with "Failed to fetch". A 4xx is not retried,
+// because it will not change; a 429 or 5xx is.
+const FETCH_ATTEMPTS = 3;
+const FETCH_BACKOFF_MS = [250, 750];
+
+async function fetchPublished(url, what = "file") {
+  let lastError = new Error(`${what} fetch failed for ${url}`);
+  for (let attempt = 0; attempt < FETCH_ATTEMPTS; attempt += 1) {
+    try {
+      const resp = await fetch(url);
+      if (resp.ok || (resp.status < 500 && resp.status !== 429)) return resp;
+      lastError = new Error(`${what} fetch ${resp.status} for ${url}`);
+    } catch (error) {
+      lastError = error;
+    }
+    if (attempt < FETCH_ATTEMPTS - 1) {
+      await new Promise((resolve) => setTimeout(resolve, FETCH_BACKOFF_MS[attempt]));
+    }
+  }
+  throw lastError;
+}
+
 export async function fetchManifest(originUrl) {
   const base = originUrl.replace(/\/$/, "");
   const url = `${base}/agent-manifest.json`;
-  const resp = await fetch(url);
+  const resp = await fetchPublished(url, "manifest");
   if (!resp.ok) throw new Error(`manifest fetch ${resp.status} for ${url}`);
   const manifest = await resp.json();
   return { manifest, base, url };
 }
 
 export async function fetchText(url) {
-  const resp = await fetch(url);
+  const resp = await fetchPublished(url);
   if (!resp.ok) throw new Error(`fetch ${resp.status} for ${url}`);
   return resp.text();
 }

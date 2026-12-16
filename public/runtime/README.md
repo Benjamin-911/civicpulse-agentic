@@ -86,6 +86,10 @@ Edited files. Each one has a line near its top saying that it was changed:
   It lets the chat ask before a partner's window opens (`setActionWindowPrompt`). An
   action marked `confirmsInWindow` shows its own confirmation in that window, so the
   bridge skips its generic dialog.
+- `remote.js` fetches a published file with up to three attempts, 250 ms and 750 ms
+  apart, so one dropped connection on a slow mobile link does not end a report with
+  "Failed to fetch". These are plain reads of static files, so repeating one cannot
+  duplicate anything. A 4xx is not retried; a 429 or 5xx is.
 - `actions.js` keeps an action's `confirmsInWindow` mark, and its `slyData` policy (see
   "Private context" below).
 - `hocon.js` stops with a parse error at a `}` inside an array, as when a `]` is
