@@ -57,7 +57,8 @@ function sleep(ms: number): Promise<void> {
 /**
  * Calls Gemini with a JSON response schema. It never throws: every failure is
  * returned so an agent can fall back to its deterministic path and still leave
- * an honest trace. One retry covers transient 429/5xx and network errors.
+ * an honest trace. Two retries cover transient 429/5xx and network errors; the
+ * wait grows a little each time so a busy spell has a chance to clear.
  */
 export async function geminiJson<T>(request: LlmRequest): Promise<LlmResult<T>> {
   if (isDemoMode()) {
@@ -79,9 +80,10 @@ export async function geminiJson<T>(request: LlmRequest): Promise<LlmResult<T>> 
     };
   }
 
+  const MAX_ATTEMPTS = 3;
   let attempts = 0;
 
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     attempts = attempt;
 
     if (request.deadline && Date.now() > request.deadline - 2_500) {
@@ -119,8 +121,8 @@ export async function geminiJson<T>(request: LlmRequest): Promise<LlmResult<T>> 
       clearTimeout(timer);
 
       if (response.status === 429 || response.status >= 500) {
-        if (attempt < 2) {
-          await sleep(450);
+        if (attempt < MAX_ATTEMPTS) {
+          await sleep(500 * attempt + Math.random() * 250);
           continue;
         }
         return {
@@ -178,8 +180,8 @@ export async function geminiJson<T>(request: LlmRequest): Promise<LlmResult<T>> 
       const aborted =
         error instanceof Error && error.name === "AbortError";
 
-      if (attempt < 2) {
-        await sleep(450);
+      if (attempt < MAX_ATTEMPTS) {
+        await sleep(500 * attempt + Math.random() * 250);
         continue;
       }
 

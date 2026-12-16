@@ -166,7 +166,6 @@ const CATEGORY_KEYWORDS: Record<Category, Array<[string, number]>> = {
   roads: [
     ["road", 3],
     ["pothole", 3],
-    ["street", 2],
     ["bridge", 2],
     ["walkway", 2],
     ["streetlight", 3],

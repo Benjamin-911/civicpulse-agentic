@@ -150,7 +150,7 @@ export function AgentTrace({ steps, running = false }: AgentTraceProps) {
                   {step.attempt > 1 ? (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span>retried once</span>
+                      <span>retried {step.attempt - 1}×</span>
                     </>
                   ) : null}
                 </div>

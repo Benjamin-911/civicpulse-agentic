@@ -37,6 +37,8 @@ const SYSTEM = [
   "A summary is one sentence under 180 characters and contains no phone number or email.",
   "Critical urgency means immediate danger to life or safety. High means a serious service failure affecting many people.",
   "Ask a clarification only when the report has no usable place or no specific problem.",
+  "Streetlights, potholes, footpaths, kerbs and road hazards belong to the roads desk.",
+  "Noise, nuisance and private disputes with no service failure belong to other.",
   "If the resident chose a category, keep it unless the text clearly belongs to another desk.",
 ].join(" ");
 

@@ -12,7 +12,9 @@
     "test": "tsx scripts/test.ts",
     "typecheck": "tsc --noEmit",
     "verify": "npm test && npm run typecheck && npm run build",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "measure": "tsx scripts/measure.ts",
+    "summarise": "tsx scripts/summarise.ts"
   },
   "engines": {
     "node": ">=20.9.0"

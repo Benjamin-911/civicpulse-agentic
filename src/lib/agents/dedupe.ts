@@ -22,6 +22,9 @@ const SYSTEM = [
   "If no candidate is a clear match, return an empty duplicateOf.",
 ].join(" ");
 
+/** The lowest rules score at which a model's link may cancel a dispatch. */
+const LINK_FLOOR = 0.65;
+
 function deterministic(
   report: Report,
   candidates: Report[],
@@ -119,6 +122,26 @@ export async function runDedupe(
   const matched = fallback.output.candidates.find(
     (candidate) => candidate.publicId === requested,
   );
+
+  // A link suppresses a dispatch, so a model link needs more weight than the
+  // bare candidate floor. A same-area, different-problem report can look close
+  // to the model; below this line it is left for a human to link.
+  if (matched && matched.score < LINK_FLOOR) {
+    return {
+      output: {
+        action: "none",
+        duplicateOf: null,
+        candidates: fallback.output.candidates,
+        confidence: 0.55,
+      },
+      reasoning: `The model proposed ${matched.publicId}, but the match is weak at ${Math.round(
+        matched.score * 100,
+      )}%. A link would cancel a dispatch, so this is left for a human to confirm.`,
+      confidence: 0.55,
+      model: llm.model,
+      status: llm.attempts > 1 ? "retry" : "ok",
+    };
+  }
 
   return {
     output: {

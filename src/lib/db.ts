@@ -27,8 +27,11 @@ interface StorageTarget {
 function resolveTarget(): StorageTarget {
   const url = process.env.TURSO_DATABASE_URL?.trim();
   if (url) {
+    // A `file:` URL is a local SQLite database opened through libSQL, not a
+    // hosted Turso database. Calling it "file" keeps /api/health honest and
+    // lets the first-use mkdir below create the directory.
     return {
-      mode: "turso",
+      mode: url.startsWith("file:") ? "file" : "turso",
       url,
       authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
     };

@@ -12,13 +12,16 @@ appear live.
 Originally built for the [Zyrelyx Global AI Hackathon 2026](https://zyrelyx-global-ai-hackathon.devpost.com/),
 and entered in the **Open Agentic Web Challenge 2027** (Cognizant, MIT NANDA,
 Mozilla) as an agentic website: the desk publishes a manifest and a network
-definition, and visitors can run that network in their own browser.
+definition, and visitors can run that network in their own browser. A second
+origin, the [Lumley Community Association](https://civicpulse-lumley.vercel.app),
+calls this desk as a peer.
 Built by Bernard Gamanga, solo, in Freetown.
 
-- **Live app:** https://civicpulse-ten-lilac.vercel.app
-- **Repo:** `https://github.com/Benjamin-911/civicpulse`
-- **Walkthrough (2:36):** https://youtu.be/2bXHh73_wVU
-- **Console demo code:** `civicpulse-demo`
+- **Live desk (agentic entry):** https://civicpulse-agentic.vercel.app
+- **Live peer site:** https://civicpulse-lumley.vercel.app
+- **Repos:** `Benjamin-911/civicpulse-agentic`, `Benjamin-911/civicpulse-lumley`
+- **Original Zyrelyx entry (kept live, unchanged):** https://civicpulse-ten-lilac.vercel.app
+- **Walkthrough of the original entry (2:36):** https://youtu.be/2bXHh73_wVU
 
 ## Why this exists
 
@@ -79,6 +82,16 @@ site's API.
 - **The key is the visitor's.** Messages go to the provider the visitor chooses
   and the key stays in their browser. A visitor without a key can still use the
   report form, which runs the server-side path.
+- **A peer site calls the desk.** The Lumley Community Association publishes its
+  own manifest, network and bridge, and keeps a closed peer policy with one
+  entry: this desk. A civic problem passes a consent card (the host name and the
+  first 140 characters of the request), then the desk opens its own confirmation
+  window on its own origin. The desk shares its reads with any origin; the one
+  write, `file_report`, is a bridge action restricted to the caller origins
+  listed in `public/bridge/file-report-window.js`.
+- **Cases persist.** Production runs on Turso. `/api/health` reports
+  `storage: turso` and `persistent: true`, and a case page keeps working after a
+  redeploy.
 
 Edit `public/civicpulse.hocon`, then rebuild and re-check:
 
@@ -93,10 +106,27 @@ The build enforces a 5,000-character instruction budget per agent, because the
 runtime adds context on top; `check_partner.mjs` loads every public file from a
 cold start and confirms another origin can call the network.
 
+## Measured behaviour
+
+`npm run measure` files 17 labelled reports through `POST /api/reports` on a
+throwaway database, with no category supplied, and scores what came back.
+Across three runs of the current build:
+
+- category and routing: 17 of 17 cases on the right desk (routing counted only
+  where a dispatch was expected)
+- dedupe: 3 repeats linked, no false links
+- spam: 2 of 2 rejected, 0 of 15 real reports rejected
+- median 11.6 s and p95 18.4 s from submit to a finished case
+
+The set is small, and these runs follow fixes that earlier runs exposed. Both
+facts, the per-case table and the raw traces are in
+[docs/measurement-summary.md](docs/measurement-summary.md); `npm run summarise`
+rebuilds that file from `measurements/*.json`.
+
 ## Try it
 
-1. Open the live app and press one of the example chips (**Burst pipe** is the
-   best first run). Submit it and watch five steps stream in.
+1. Open https://civicpulse-agentic.vercel.app and press one of the example chips
+   (**Burst pipe** is the best first run). Submit it and watch five steps stream in.
 2. Submit the same example again. Dedupe links it to the first case; the route
    step is skipped and no second work order is created.
 3. Submit the spam example. Verification rejects it; the trace stops honestly.
@@ -109,7 +139,7 @@ cold start and confirms another origin can call the network.
 
 - **Next.js 16.5.1** App Router, React 19, TypeScript, Tailwind CSS 4
 - **Gemini Flash Lite** via a server-only helper (`src/lib/llm.ts`), JSON
-  response schema, 9-second call timeout, one retry, Zod validation
+  response schema, 9-second call timeout, two retries, Zod validation
 - **libSQL** (`@libsql/client`) — SQLite file locally, Turso in production
 - **NDJSON over `fetch`** — one streamed line per pipeline event, no WebSocket
   and no polling
@@ -138,6 +168,7 @@ npm run lint    # ESLint
 npm run typecheck
 npm run build
 npm run verify  # test + typecheck + production build
+npm run measure # score the five agents against a labelled set (see MEASUREMENTS.md)
 npm run seed    # seed the demo desk if it is empty
 npx tsx scripts/seed.ts --reset   # replace the demo data
 ```
@@ -181,8 +212,8 @@ Three tables, created on first use:
 | `memory` | Vercel without Turso, or `CIVICPULSE_MEMORY_DB=1` | In-process store, seeded on first use, **resets on a cold start** |
 
 `/api/health` always reports which mode is active, so the demo never pretends
-to be persistent when it is not. For a judge-proof deployment, set a free Turso
-database and token.
+to be persistent when it is not. The deployed desk runs on a free Turso database,
+so filed cases and their case pages survive a redeploy.
 
 ## Privacy and safety
 
