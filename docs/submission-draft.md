@@ -1,7 +1,7 @@
 # Submission draft: Open Agentic Web Challenge 2027
 
 Working copy, not final copy. Edit it into your own words before pasting into
-Devpost. Slots marked `[…]` are filled from `MEASUREMENTS.md` after the run.
+Devpost. The numbers come from `MEASUREMENTS.md` (three runs).
 
 ---
 
@@ -13,6 +13,37 @@ Devpost. Slots marked `[…]` are filled from `MEASUREMENTS.md` after the run.
 **Live peer site:** https://civicpulse-lumley.vercel.app
 **Repos:** https://github.com/Benjamin-911/civicpulse-agentic ·
 https://github.com/Benjamin-911/civicpulse-lumley
+
+## What is new since 11 November 2026
+
+The rules ask an existing project to explain how it was significantly updated
+during the submission period. CivicPulse the idea predates it; this entry is a
+different codebase, deployed separately, and the work below was all done after
+11 November 2026.
+
+- **A published agent on the desk.** `agent-manifest.json`, a HOCON network
+  definition compiled by a build script with a 5,000-character instruction
+  budget, `links.json`, an action bridge and a browser runtime. Before this, the
+  desk was only a server-rendered app.
+- **A second origin.** The Lumley Community Association site, a static peer with
+  its own manifest, network, bridge and assistant, which calls the desk.
+- **The agreement machinery.** The consent card (partner name plus the first 140
+  characters), the desk's own confirmation window on its own origin
+  (`frame-ancestors` only for `/bridge/*`), the `callerOrigins` allow-list, and
+  `file_report` as the single irreversible write.
+- **Persistence and honest storage.** A separate Turso database, `/api/health`
+  reporting `storage` and `persistent`, and a `file:` URL reported as `file`
+  rather than `turso`.
+- **Measurement.** A 17-report labelled harness, three retained runs, and the
+  fixes they exposed: a link floor before a model duplicate can cancel a
+  dispatch, streetlights assigned to the roads desk, "street" removed as a
+  road-defect keyword, and a third model attempt with backoff.
+- **Resilience.** A retry on a dropped fetch of a partner's published files, so
+  one bad request on a mobile link does not end a resident's report.
+
+The original Zyrelyx entry stays live and unchanged at
+https://civicpulse-ten-lilac.vercel.app, so judges of either event see a stable
+build.
 
 ## Inspiration
 

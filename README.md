@@ -230,6 +230,26 @@ so filed cases and their case pages survive a redeploy.
 - Submissions are rate limited to 8 per 10 minutes per IP; console sign-in to 6
   attempts per 10 minutes.
 
+### Where your model key lives
+
+The challenge asks a site to let the visitor choose the model and the key, so
+the site host does not pay for inference. That is how both sites work, and it
+is worth saying exactly where the key goes:
+
+- You type the key into the site's own settings. It is kept in this browser's
+  `localStorage` for that site's origin, and it is sent from your browser to the
+  provider you chose (Google AI Studio, Otari or OpenRouter). No CivicPulse
+  server receives it: the peer site is static, and the desk's agent page talks
+  to the provider directly.
+- Nothing is logged, stored on a server, or committed. `.env.local` holds the
+  desk's own server-side key for the keyless report form and is git-ignored.
+- The real risk of a browser-stored key is another script on the same origin
+  reading it. The peer site loads no third-party scripts and no analytics, so
+  the only script that can read it is the site's own.
+- The key is yours and revocable at the provider at any time. If you would
+  rather not use one, the desk's report form still works without a key, because
+  that path runs on the server.
+
 ## Honest limits
 
 - Agency names are real, but contact routes and response targets are
